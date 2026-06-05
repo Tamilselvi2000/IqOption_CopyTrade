@@ -1,0 +1,7 @@
+iqoptionapi
+mplfinance
+matplotlib
+pandas
+numpy
+requests
+python-dateutil
