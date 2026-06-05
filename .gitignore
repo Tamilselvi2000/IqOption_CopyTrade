@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pyo
+signals.jsonl
+signals.offset
+/tmp/
