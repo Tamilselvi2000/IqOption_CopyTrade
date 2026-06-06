@@ -199,7 +199,7 @@ def trader_loop(bot, chat_id, iq_client):
     log.info("=" * 70)
     log.info("TRADER BOT LOOP STARTED")
     log.info(f"Pairs: {', '.join(PAIRS)}")
-    log.info(f"Cycle: every 60s at HH:MM:00.8 | sync+bg signal ingest | same-cycle evaluation")
+    log.info(f"Cycle: every 60s at HH:MM:01.5 | sync+bg signal ingest | same-cycle evaluation")
     log.info("=" * 70)
 
     # Ignore signals written before we started (prevents trading stale OBs)
@@ -218,10 +218,12 @@ def trader_loop(bot, chat_id, iq_client):
         try:
             now = time.time()
             next_minute = ((int(now) // 60) + 1) * 60
-            # Wake at HH:MM:00.8. The stale-stream retry loop in
-            # _trader_process_pair handles any stream lag, so we don't need a
-            # large fixed offset. On fast cycles the trade fires ~HH:MM:01.
-            sleep_for = max(0.1, (next_minute + 0.8) - time.time())
+            # Wake at HH:MM:01.5 — 1.5 s after candle close gives the scanner
+            # bot (which also wakes at ~HH:MM:00.5) enough time to process OBs
+            # and write its signals to the bridge before the sync ingest below
+            # reads them. Waking at 0.8 raced the scanner and missed signals,
+            # causing evaluation to fall back to the next cycle (one candle late).
+            sleep_for = max(0.1, (next_minute + 1.5) - time.time())
             time.sleep(sleep_for)
             if not trader_running:
                 break
